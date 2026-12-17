@@ -2,6 +2,9 @@ import chromadb
 import time
 import ollama
 
+
+
+
 class Memory:
     def get_mem_db(self):
         client = chromadb.PersistentClient(path="./my_ai_db")
@@ -33,4 +36,7 @@ class Memory:
 
     def store_finalResponse(self, finalResponse: str, engram):
         pass
+    def get_current_time():
+        return time.ctime()
+    
 
