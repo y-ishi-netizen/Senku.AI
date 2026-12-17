@@ -119,8 +119,7 @@ class scraper_agent:
             print("An error occured: no content found")
             return None
 
-        text = content.get_text(separator=' ', strip=True) if content else ""
-
+        text = content.get_text(separator=' ', strip=True)
         print("clean successful")
         return {
             "text": text,
@@ -178,12 +177,12 @@ class backend_of_senkuai:
             return engram
     
     def turn_to_memory(self, prompt: str, engram):
-            poopy = hashlib.md5(prompt.encode()).hexdigest()[:10]
+            memid = hashlib.md5(prompt.encode()).hexdigest()[:10]
             memory =  ollama.embed(
                 model="mxbai-embed-large",
                 input=prompt
             )
-            mem_ids = [f"mem_{poopy}"]
+            mem_ids = [f"mem_{memid}"]
     
             engram.upsert(
                 documents = [prompt],
