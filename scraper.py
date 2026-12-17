@@ -155,8 +155,6 @@ class scraper_agent:
         )
         return response["embeddings"]
 
-        return vectorized_chunks
-    
     def store_chunk(self, vectorized_chunks: list[list[float]], collection, title: str, source :str, chunks: list[str]) -> None:
         custom_id = custom_id = hashlib.sha256(source.encode("utf-8")).hexdigest() # the id's have to be unique so i made the hashlib to mark the page and enumerate to mark the chunk, together they make a unique id number and remove duplicate information.
         ids = [f"doc_{custom_id}_{i}" for i, _ in enumerate(chunks)]
