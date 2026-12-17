@@ -5,6 +5,7 @@ import ollama
 
 class Memory:
     def get_mem_db(self):
+        #setting up the db and i wanna keep it seperate from the knowledge db bc i want to delete memories without deleting knowledge and to stop leakage
         client = chromadb.PersistentClient(path="./my_ai_db")
         engram = client.get_or_create_collection(name="memory_db")
         return engram
@@ -20,7 +21,7 @@ class Memory:
         return Vect_prompt['embeddings']
 
     def store_prompt_finalResponse(self, prompt: str, finalResponse: str, engram, Vect_prompt, Vect_finalResponse) -> None:
-        mem_id = uuid4().hex
+        mem_id = uuid4().hex #I used uuid to make the ids bc its better than using a hash of the things im embeding bc they could be the same and it would overwrite the memory. w this, each memory is unique 
         create_time = time.time()
 
         memories = [prompt, finalResponse]
