@@ -48,7 +48,9 @@ class Memory:
                 input=finalResponse
             )
             return Vect_finalResponse['embeddings']
-
+class Memory_Consolidation:
+    def det_inactive(self):
+        pass
     
     
 
