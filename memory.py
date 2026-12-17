@@ -1,9 +1,7 @@
 import chromadb
 import time
+from uuid import uuid4
 import ollama
-
-
-
 
 class Memory:
     def get_mem_db(self):
@@ -21,7 +19,20 @@ class Memory:
         )
         return Vect_prompt['embeddings']
 
-    def store_prompt(self, prompt: str, engram):
+    def store_prompt_finalResponse(self, prompt: str, finalResponse: str, engram, Vect_prompt, Vect_finalResponse) -> None:
+        mem_id = uuid4().hex
+        create_time = time.time()
+
+        memories = [prompt, finalResponse]
+        metadatas = [{"create_time": create_time, "mem_id": mem_id, "role": "prompt"},
+         {"create_time": create_time, "mem_id": mem_id, "role": "response"}]
+
+        engram.upsert(
+            documents=memories,
+            embeddings=[Vect_prompt[0], Vect_finalResponse[0]],
+            ids=[f"mem_{mem_id}_{i}" for i in range(len(memories))],
+            metadatas=metadatas
+        )
         pass
 
     def vectorize_finalResponse(self, finalResponse: str):
@@ -34,9 +45,6 @@ class Memory:
             )
             return Vect_finalResponse['embeddings']
 
-    def store_finalResponse(self, finalResponse: str, engram):
-        pass
-    def get_current_time():
-        return time.ctime()
+    
     
 
