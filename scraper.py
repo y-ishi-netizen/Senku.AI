@@ -171,25 +171,6 @@ class scraper_agent:
     
 class backend_of_senkuai:  
     
-    def initialize_memory(self):
-            client = chromadb.PersistentClient(path="./my_ai_memory_db")
-            engram = client.get_or_create_collection(name="memory_db")
-            return engram
-    
-    def turn_to_memory(self, prompt: str, engram):
-            memid = hashlib.md5(prompt.encode()).hexdigest()[:10]
-            memory =  ollama.embed(
-                model="mxbai-embed-large",
-                input=prompt
-            )
-            mem_ids = [f"mem_{memid}"]
-    
-            engram.upsert(
-                documents = [prompt],
-                embeddings = memory['embeddings'],
-                 ids = mem_ids
-            ) 
-    
     def initialize_collection(self):  #create the vault or get it so i can store my chunks
         client = chromadb.PersistentClient(path="./my_ai_db")
         collection = client.get_or_create_collection(name="knowledge_db")
