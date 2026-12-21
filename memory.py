@@ -1,7 +1,9 @@
 import chromadb
-import time
+
 from uuid import uuid4
 import ollama
+
+THRESHOLD = 10  # set the threshold for memory compression here
 
 class Memory:
     def get_mem_db(self):
@@ -20,16 +22,16 @@ class Memory:
         )
         return Vect_prompt['embeddings']
 
-    def store_prompt_finalResponse(self, prompt: str, finalResponse: str, engram, Vect_prompt, Vect_finalResponse) -> None:
+    def store_prompt_finalResponse(self, prompt: str, finalResponse: str, engram, Vect_prompt, Vect_finalResponse, create_time_prompt, create_time_response) -> None:
         if not prompt or not finalResponse or not Vect_prompt or not Vect_finalResponse:
             return None
         
         mem_id = uuid4().hex #I used uuid to make the ids bc its better than using a hash of the things im embeding bc they could be the same and it would overwrite the memory. w this, each memory is unique 
-        create_time = time.time()
+        
 
         memories = [prompt, finalResponse]
-        metadatas = [{"create_time": create_time, "mem_id": mem_id, "type": "prompt"},
-         {"create_time": create_time, "mem_id": mem_id, "type": "response"}]
+        metadatas = [{"create_time": create_time_prompt, "mem_id": mem_id, "type": "prompt"},
+         {"create_time": create_time_response, "mem_id": mem_id, "type": "response"}]
 
         engram.upsert(
             documents=memories,
@@ -47,9 +49,25 @@ class Memory:
                 model="mxbai-embed-large",
                 input=finalResponse
             )
-            return Vect_finalResponse['embeddings']
-class Memory_Consolidation:
-  
-    
-    
+        return Vect_finalResponse['embeddings']
+        
+    def compress_memories(self, memory_db) -> list[list[float]]|None:
+        mem_count = memory_db.count() // 2  # deviding by 2 bc each memory has a prompt and response
 
+        if mem_count >= THRESHOLD:  # if there are more than 10 memories i will compress to save on lag and space
+            memories = memory_db.get(include=["documents", "metadatas"])
+
+            for mem_id, mem_data, metadata in zip(
+                memories["ids"],
+                memories["documents"],
+                memories["metadatas"]):
+                pass
+
+                memory_pair_id = metadata["mem_id"]
+                      
+
+    def consolidate_memories(self) -> None:
+        pass
+
+
+        
