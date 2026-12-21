@@ -127,8 +127,8 @@ class scraper_agent:
             "title": title
         }
 
-    def chunk_text(self, text: str, chunk_size=512,overlap=100,) -> list[str]:  #I did this so I fall within embedding limit which is 512 for mxbai_embed_large.
-        # I did a 100 character overlap (a standard 20%) so it dosent cut off in the middle of something important
+    def chunk_text(self, text: str, chunk_size=1800,overlap=300,) -> list[str]:  #I did this so I fall within embedding limit which is 512 for mxbai_embed_large.
+        # I did a 300 character overlap so it dosent cut off in the middle of something important
         chunks = []
         start = 0
         while start < len(text):
