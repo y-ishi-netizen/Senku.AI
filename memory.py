@@ -6,11 +6,15 @@ import ollama
 THRESHOLD = 10  # set the threshold for memory compression here
 
 class Memory:
-    def get_mem_db(self):
+    def get_mem_dbs(self):
         #setting up the db and i wanna keep it seperate from the knowledge db bc i want to delete memories without deleting knowledge and to stop leakage
         client = chromadb.PersistentClient(path="./my_ai_memory_db")
         engram = client.get_or_create_collection(name="memory_db")
-        return engram
+        consolidated_memories = client.get_or_create_collection(name="consolidated_memory_db")
+        cold_storage = client.get_or_create_collection(name="cold_storage_db")
+
+        
+        return engram, consolidated_memories, cold_storage
  
     def vectorize_prompt(self, prompt: str)-> list[list[float]]|None:
         if not prompt:
@@ -62,8 +66,6 @@ class Memory:
                 memories["documents"],
                 memories["metadatas"]):
                 pass
-
-                memory_pair_id = metadata["mem_id"]
                       
 
     def consolidate_memories(self) -> None:
