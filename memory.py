@@ -100,7 +100,7 @@ class Memory:
                     )
 
                     summarized_text = ollama.chat(
-                        model="SUMMARY_MODEL",
+                        model=SUMMARY_MODEL,
                         messages=[
                             {
                                 "role": "system",
