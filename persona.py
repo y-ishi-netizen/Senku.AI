@@ -1,7 +1,14 @@
+import chromadb
 
 
 class persona_ingest():
     def __init__(self):
+        pass
+    def get_db(self):
+        client = chromadb.PersistentClient(path="./my_ai_db")
+        personas = client.get_or_create_collection(name="persona_db")
+        return personas
+    def get_stl(self):
         pass
     def clean_stl(self):
         pass

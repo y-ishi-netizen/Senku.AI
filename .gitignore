@@ -1,9 +1,10 @@
-my_ai_db/
+.venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+senku_db/
+chroma_db/
+*.sqlite3
+*.srt
 .env
 .DS_Store
-venv/
-.venv/
-*.log
-old/

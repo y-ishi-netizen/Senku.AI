@@ -2,7 +2,16 @@ import chromadb
 from uuid import uuid4
 import ollama
 
-THRESHOLD = 10  # set the threshold for memory compression here
+# Adjust your model names and thresholds as needed"
+
+EMBED_MODEL = "mxbai-embed-large"
+SUMMARY_MODEL = "qwen3.5:4b"
+THRESHOLD = 10  
+PROMPT = (
+    "Please summarize this exchange while preserving its important details. "
+    "Make sure to keep the summary concise and clear, highlighting the key points of the conversation. "
+    "You should not add any new information or change the meaning of the original conversation."
+)
 
 class Memory:
     def get_mem_dbs(self):
@@ -20,7 +29,7 @@ class Memory:
             return None
         else:
             Vect_prompt = ollama.embed(
-            model="mxbai-embed-large",
+            model=EMBED_MODEL,
             input=prompt,
         )
         return Vect_prompt['embeddings']
@@ -49,7 +58,7 @@ class Memory:
             return None
         else:
             Vect_finalResponse = ollama.embed(
-                model="mxbai-embed-large",
+                model=EMBED_MODEL,
                 input=finalResponse
             )
         return Vect_finalResponse['embeddings']
@@ -91,15 +100,11 @@ class Memory:
                     )
 
                     summarized_text = ollama.chat(
-                        model="qwen3.5:4b",
+                        model="SUMMARY_MODEL",
                         messages=[
                             {
                                 "role": "system",
-                                "content": (
-                                    "Please summarize this exchange while preserving its important details. "
-                                    "Make sure to keep the summary concise and clear, highlighting the key points of the conversation. "
-                                    "You should not add any new information or change the meaning of the original conversation."
-                                ),
+                                "content": (PROMPT),
                             },
                             {
                                 "role": "user",
@@ -128,5 +133,62 @@ class Memory:
                     memory_db.delete(ids=[prompt["id"], response["id"]])
                     del active_memories[turn_id]
 
-                    
-            
+    def retrieve_memories(self, query, memory_db, consolidated_memory_db) -> str:
+        if not query:
+            return ""
+
+        query_embedding = ollama.embed(
+            model=EMBED_MODEL,
+            input=query,
+        )["embeddings"][0]
+
+        retrieved = []
+        used_turn_ids = set()
+
+        if memory_db.count() > 0:
+            results = memory_db.query(
+                query_embeddings=[query_embedding],
+                n_results=min(2, memory_db.count()),
+                include=["metadatas"],
+            )
+
+            for metadata in results["metadatas"][0]:
+                turn_id = metadata["mem_id"]
+
+                if turn_id in used_turn_ids:
+                    continue
+
+                pair_results = memory_db.get(
+                    where={"mem_id": turn_id},
+                    include=["documents", "metadatas"],
+                )
+
+                pair = {}
+                for text, pair_metadata in zip(
+                    pair_results["documents"],
+                    pair_results["metadatas"],
+                ):
+                    pair[pair_metadata["type"]] = text
+
+                if "prompt" in pair and "response" in pair:
+                    used_turn_ids.add(turn_id)
+                    retrieved.append(
+                        f"User: {pair['prompt']}\nAssistant: {pair['response']}"
+                    )
+
+        if consolidated_memory_db.count() > 0:
+            summary_results = consolidated_memory_db.query(
+                query_embeddings=[query_embedding],
+                n_results=min(3, consolidated_memory_db.count()),
+                include=["documents", "metadatas"],
+            )
+
+            for summary, metadata in zip(
+                summary_results["documents"][0],
+                summary_results["metadatas"][0],
+            ):
+                if metadata["mem_id"] not in used_turn_ids:
+                    retrieved.append(summary)
+
+        return "\n\n".join(retrieved)
+                
