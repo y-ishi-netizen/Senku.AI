@@ -7,8 +7,8 @@ import hashlib
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
 
-TRUSTED = ["pubmed.ncbi.nlm.nih.gov",
-"pnas.org",
+# PLEASE ADJUST YOUR SETTINGS BELOW AS NEEDED
+TRUSTED = [
 "plos.org",
 "arxiv.org",
 "eurekalert.org",
