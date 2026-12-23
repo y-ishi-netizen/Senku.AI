@@ -118,7 +118,7 @@ class Memory:
                     summary = summarized_text["message"]["content"]
 
                     embedding = ollama.embed(
-                        model="mxbai-embed-large",
+                        model=EMBED_MODEL,
                         input=summary,
                     )["embeddings"][0]
 
